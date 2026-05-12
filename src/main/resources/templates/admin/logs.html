@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin — Login Logs')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container flex-grow-1">
+    <h2 class="mb-4">Login History</h2>
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+            <tr><th>Username</th><th>IP Address</th><th>Date &amp; Time</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="record : ${records}">
+                <td th:text="${record.username}">user</td>
+                <td th:text="${record.ipAddress ?: '—'}">127.0.0.1</td>
+                <td th:text="${#temporals.format(record.loggedInAt, 'dd MMM yyyy, HH:mm:ss')}">date</td>
+            </tr>
+        </tbody>
+    </table>
+    <div th:if="${#lists.isEmpty(records)}" class="text-center py-5">
+        <h4 class="text-muted">No login records yet</h4>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

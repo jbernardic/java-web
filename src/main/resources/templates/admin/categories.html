@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin — Categories')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container flex-grow-1">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Category Administration</h2>
+        <a th:href="@{/admin/categories/new}" class="btn btn-success">New Category</a>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+            <tr><th>ID</th><th>Name</th><th style="width:150px;">Actions</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="category : ${categories}">
+                <td th:text="${category.id}">1</td>
+                <td th:text="${category.name}">Category</td>
+                <td>
+                    <a th:href="@{/admin/categories/{id}/edit(id=${category.id})}"
+                       class="btn btn-outline-primary btn-sm">Edit</a>
+                    <form th:action="@{/admin/categories/{id}/delete(id=${category.id})}"
+                          method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <div th:if="${#lists.isEmpty(categories)}" class="text-center py-5">
+        <h4 class="text-muted">No categories yet</h4>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

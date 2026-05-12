@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('CaseZone — Cart')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container flex-grow-1">
+    <h2 class="mb-4">Shopping Cart</h2>
+
+    <div th:if="${orderSuccess}" class="alert alert-success alert-dismissible fade show">
+        Your order has been placed successfully!
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${#lists.isEmpty(items)}" class="text-center py-5">
+        <h4 class="text-muted">Your cart is empty</h4>
+        <a th:href="@{/}" class="btn btn-primary mt-3">Browse Cases</a>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(items)}">
+        <table class="table align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Product</th><th>Unit Price</th>
+                    <th style="width:150px;">Quantity</th><th>Total</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${items}">
+                    <td th:text="${item.productName}">Name</td>
+                    <td th:text="'€' + ${#numbers.formatDecimal(item.price, 1, 2)}">€0.00</td>
+                    <td>
+                        <form th:action="@{/cart/update}" method="post" class="d-flex">
+                            <input type="hidden" name="productId" th:value="${item.productId}">
+                            <input type="number" name="quantity" th:value="${item.quantity}"
+                                   min="1" class="form-control form-control-sm me-1" style="width:70px;">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Update</button>
+                        </form>
+                    </td>
+                    <td class="fw-bold"
+                        th:text="'€' + ${#numbers.formatDecimal(item.total, 1, 2)}">€0.00</td>
+                    <td>
+                        <form th:action="@{/cart/remove}" method="post">
+                            <input type="hidden" name="productId" th:value="${item.productId}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="text-end fw-bold fs-5">Total:</td>
+                    <td class="fw-bold fs-5 text-primary"
+                        th:text="'€' + ${#numbers.formatDecimal(cartTotal, 1, 2)}">€0.00</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="d-flex gap-3 mb-5">
+            <a th:href="@{/}" class="btn btn-outline-secondary">Continue Shopping</a>
+            <form th:action="@{/cart/clear}" method="post">
+                <button type="submit" class="btn btn-outline-danger">Empty Cart</button>
+            </form>
+        </div>
+
+        <div sec:authorize="isAuthenticated()">
+            <hr>
+            <h4 class="mb-4">Checkout</h4>
+            <div class="row g-3 mb-4 justify-content-center">
+                <div class="col-4">
+                    <input type="radio" class="btn-check" name="paymentMethod"
+                           id="method-cash" value="CASH" autocomplete="off" checked>
+                    <label class="btn btn-outline-dark w-100 py-3 d-flex flex-column align-items-center gap-1"
+                           for="method-cash">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M1 3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1H1Zm0 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1Zm6 3a2 2 0 1 1 2 2 2 2 0 0 1-2-2Z"/>
+                        </svg>
+                        <span class="fw-semibold">Cash</span>
+                        <small class="text-muted">Pay on delivery</small>
+                    </label>
+                </div>
+                <div class="col-4">
+                    <input type="radio" class="btn-check" name="paymentMethod"
+                           id="method-paypal" value="PAYPAL" autocomplete="off">
+                    <label class="btn btn-outline-dark w-100 py-3 d-flex flex-column align-items-center gap-1"
+                           for="method-paypal">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M14.06 3.713c.12-1.071-.093-1.832-.702-2.526C12.628.356 11.312 0 9.626 0H4.734a.7.7 0 0 0-.691.59L2.005 13.509a.42.42 0 0 0 .415.486h2.756l-.202 1.28a.37.37 0 0 0 .364.427h2.558a.61.61 0 0 0 .604-.516l.025-.126.486-3.078.031-.17a.61.61 0 0 1 .604-.516h.38c2.46 0 4.385-.998 4.95-3.888.234-1.207.112-2.215-.506-2.924a2.4 2.4 0 0 0-.693-.661Z"/>
+                        </svg>
+                        <span class="fw-semibold">PayPal</span>
+                        <small class="text-muted">Pay online</small>
+                    </label>
+                </div>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-8">
+                    <form id="cash-form" th:action="@{/checkout/cash}" method="post">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            Place Order &mdash;
+                            <span th:text="'€' + ${#numbers.formatDecimal(cartTotal, 1, 2)}">€0.00</span>
+                        </button>
+                    </form>
+                    <div id="paypal-button-container" class="d-none"></div>
+                </div>
+            </div>
+        </div>
+
+        <div sec:authorize="!isAuthenticated()" class="mt-4">
+            <hr>
+            <div class="text-center py-3">
+                <p class="text-muted mb-2">Please log in to checkout</p>
+                <a th:href="@{/login}" class="btn btn-primary">Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+<script th:if="${!#lists.isEmpty(items)}"
+        src="https://www.paypal.com/sdk/js?client-id=ID&components=buttons&currency=EUR"></script>
+<script th:if="${!#lists.isEmpty(items)}">
+    const cashRadio = document.getElementById("method-cash");
+    const paypalRadio = document.getElementById("method-paypal");
+    const cashForm = document.getElementById("cash-form");
+    const paypalDiv = document.getElementById("paypal-button-container");
+
+    function togglePayment() {
+        if (cashRadio.checked) {
+            cashForm.classList.remove("d-none");
+            paypalDiv.classList.add("d-none");
+        } else {
+            cashForm.classList.add("d-none");
+            paypalDiv.classList.remove("d-none");
+        }
+    }
+    cashRadio.addEventListener("change", togglePayment);
+    paypalRadio.addEventListener("change", togglePayment);
+
+    paypal.Buttons({
+        style: { layout: "horizontal", tagline: false },
+        createOrder: async () => fetch("/api/paypal/create", { method: "POST" }).then(r => r.text()),
+        onApprove: async (data) => {
+            const result = await fetch("/api/paypal/capture/" + data.orderID, { method: "POST" }).then(r => r.json());
+            if (result.success) window.location = "/cart";
+            else alert("Payment failed! Please try again.");
+        }
+    }).render("#paypal-button-container");
+</script>
+</body>
+</html>

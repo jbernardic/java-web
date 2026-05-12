@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin — Orders')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container flex-grow-1">
+    <h2 class="mb-4">Order Administration</h2>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <form th:action="@{/admin/orders}" method="get" class="row g-3 mb-4 align-items-end">
+        <div class="col-auto">
+            <label for="categoryId" class="form-label">Category</label>
+            <select id="categoryId" name="categoryId" class="form-select form-select-sm">
+                <option value="">All categories</option>
+                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"
+                        th:selected="${selectedCategoryId != null && selectedCategoryId == cat.id}">Category</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <label for="from" class="form-label">From</label>
+            <input type="date" id="from" name="from" class="form-control form-control-sm" th:value="${selectedFrom}">
+        </div>
+        <div class="col-auto">
+            <label for="to" class="form-label">To</label>
+            <input type="date" id="to" name="to" class="form-control form-control-sm" th:value="${selectedTo}">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+            <a th:href="@{/admin/orders}" class="btn btn-outline-secondary btn-sm">Clear</a>
+        </div>
+    </form>
+
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+            <tr><th>ID</th><th>User</th><th>Date</th><th>Payment</th><th>Items</th><th>Total</th><th>Status</th><th style="width:200px;">Actions</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="order : ${orders}">
+                <td th:text="${order.id}">1</td>
+                <td th:text="${order.user.username}">user</td>
+                <td th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy, HH:mm')}">date</td>
+                <td><span class="badge bg-secondary" th:text="${order.paymentMethod}">CASH</span></td>
+                <td>
+                    <small th:each="item, s : ${order.items}">
+                        <span th:text="${item.product.name + ' x' + item.quantity}">Item x1</span>
+                        <span th:if="${!s.last}">, </span>
+                    </small>
+                </td>
+                <td class="fw-bold"
+                    th:text="'€' + ${#numbers.formatDecimal(@orderService.calculateTotalPrice(order), 1, 2)}">€0.00</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${order.status.name() == 'PENDING'} ? 'bg-warning text-dark' : (${order.status.name() == 'COMPLETE'} ? 'bg-success' : 'bg-danger')"
+                          th:text="${order.status}">PENDING</span>
+                </td>
+                <td>
+                    <div th:if="${order.status.name() == 'PENDING'}" class="d-flex gap-1">
+                        <form th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post">
+                            <input type="hidden" name="status" value="COMPLETE">
+                            <button type="submit" class="btn btn-outline-success btn-sm">Complete</button>
+                        </form>
+                        <form th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post">
+                            <input type="hidden" name="status" value="CANCELLED">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                        </form>
+                    </div>
+                    <span th:if="${order.status.name() != 'PENDING'}" class="text-muted">—</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <div th:if="${#lists.isEmpty(orders)}" class="text-center py-5">
+        <h4 class="text-muted">No orders found</h4>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

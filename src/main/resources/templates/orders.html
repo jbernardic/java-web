@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('CaseZone — My Orders')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container flex-grow-1">
+    <h2 class="mb-4">My Orders</h2>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${#lists.isEmpty(orders)}" class="text-center py-5">
+        <h4 class="text-muted">You have no orders yet</h4>
+        <a th:href="@{/}" class="btn btn-primary mt-3">Browse Cases</a>
+    </div>
+
+    <div th:each="order : ${orders}" class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <strong th:text="'Order #' + ${order.id}">Order #1</strong>
+                <span class="text-muted ms-3"
+                      th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy, HH:mm')}">date</span>
+                <span class="badge ms-2"
+                      th:classappend="${order.status.name() == 'PENDING'} ? 'bg-warning text-dark' : (${order.status.name() == 'COMPLETE'} ? 'bg-success' : 'bg-danger')"
+                      th:text="${order.status}">PENDING</span>
+                <span class="badge bg-secondary ms-1" th:text="${order.paymentMethod}">CASH</span>
+            </div>
+            <div th:if="${order.status.name() == 'PENDING'}">
+                <form th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                </form>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr><th class="ps-3">Product</th><th>Brand</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${order.items}">
+                        <td class="ps-3" th:text="${item.product.name}">Product</td>
+                        <td th:text="${item.product.brand}">Brand</td>
+                        <td th:text="${item.quantity}">1</td>
+                        <td th:text="'€' + ${#numbers.formatDecimal(item.product.price, 1, 2)}">€0.00</td>
+                        <td class="fw-bold"
+                            th:text="'€' + ${#numbers.formatDecimal(item.product.price * item.quantity, 1, 2)}">€0.00</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr class="table-light">
+                        <td colspan="4" class="ps-3 text-end fw-bold">Total</td>
+                        <td class="fw-bold"
+                            th:text="'€' + ${#numbers.formatDecimal(@orderService.calculateTotalPrice(order), 1, 2)}">€0.00</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//tmp/hifi-store/src/main/resources/templates/**)"
+    ]
+  }
+}

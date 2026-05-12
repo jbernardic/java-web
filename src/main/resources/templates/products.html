@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('CaseZone — Phone Cases')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container flex-grow-1">
+
+    <div class="mb-4">
+        <a th:href="@{/}" class="btn btn-sm me-1"
+           th:classappend="${selectedCategoryId == null} ? 'btn-primary' : 'btn-outline-primary'">All</a>
+        <a th:each="cat : ${categories}"
+           th:href="@{/(categoryId=${cat.id})}"
+           class="btn btn-sm me-1"
+           th:classappend="${selectedCategoryId != null && selectedCategoryId == cat.id} ? 'btn-primary' : 'btn-outline-primary'"
+           th:text="${cat.name}">Category</a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        <div class="col" th:each="product : ${products}">
+            <div class="card h-100">
+                <img th:if="${product.imageUrl != null}" th:src="${product.imageUrl}"
+                     th:alt="${product.name}" class="card-img-top">
+                <div class="card-body">
+                    <small class="text-muted" th:text="${product.brand}">Brand</small>
+                    <h5 class="card-title" th:text="${product.name}">Product Name</h5>
+                    <p class="card-text text-secondary" th:text="${product.description}">Description</p>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fs-5 fw-bold text-primary"
+                              th:text="'€' + ${#numbers.formatDecimal(product.price, 1, 2)}">€0.00</span>
+                        <span class="badge bg-secondary" th:text="${product.category.name}">Category</span>
+                    </div>
+                    <form th:action="@{/cart/add}" method="post">
+                        <input type="hidden" name="productId" th:value="${product.id}">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Add to Cart</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${products.totalElements == 0}" class="text-center py-5">
+        <h4 class="text-muted">No products found</h4>
+    </div>
+
+    <nav th:if="${products.totalPages > 1}" class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${products.first} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/(categoryId=${selectedCategoryId}, page=${products.number - 1})}">&laquo; Prev</a>
+            </li>
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(0, products.totalPages - 1)}"
+                th:classappend="${i == products.number} ? 'active'">
+                <a class="page-link"
+                   th:href="@{/(categoryId=${selectedCategoryId}, page=${i})}"
+                   th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${products.last} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/(categoryId=${selectedCategoryId}, page=${products.number + 1})}">Next &raquo;</a>
+            </li>
+        </ul>
+    </nav>
+
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
