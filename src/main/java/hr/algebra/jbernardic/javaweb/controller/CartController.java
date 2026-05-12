@@ -4,6 +4,7 @@ import hr.algebra.jbernardic.javaweb.service.CartService;
 import hr.algebra.jbernardic.javaweb.service.ProductService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -15,10 +16,15 @@ class CartController {
     private final CartService cartService;
     private final ProductService productService;
 
+    @Value("${paypal.client-id}")
+    private String paypalClientId;
+
     @GetMapping("/cart")
     public String viewCart(HttpSession session, Model model) {
         model.addAttribute("items", cartService.getCartItems(session));
         model.addAttribute("cartTotal", cartService.getCartTotal(session));
+        model.addAttribute("paypalSdkUrl",
+                "https://www.paypal.com/sdk/js?client-id=" + paypalClientId + "&components=buttons&currency=EUR");
         return "cart";
     }
 
