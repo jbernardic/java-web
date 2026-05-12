@@ -1,6 +1,7 @@
 package hr.algebra.jbernardic.javaweb.service;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
@@ -27,37 +28,48 @@ public class PaypalService {
 
     private final HttpClient http = HttpClient.newHttpClient();
 
+    @Async
     public CompletableFuture<String> createOrderAsync(BigDecimal total) {
-        var body = """
-                {"intent":"CAPTURE","purchase_units":[{"amount":{"currency_code":"EUR","value":"%s"}}]}
-                """.formatted(format(total));
+        try {
+            var body = """
+                    {"intent":"CAPTURE","purchase_units":[{"amount":{"currency_code":"EUR","value":"%s"}}]}
+                    """.formatted(format(total));
 
-        return getAccessTokenAsync().thenCompose(token -> {
+            var token = getAccessToken();
             var req = HttpRequest.newBuilder(URI.create(baseUrl + "/v2/checkout/orders"))
                     .header("Authorization", "Bearer " + token)
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(body))
                     .build();
-            return http.sendAsync(req, HttpResponse.BodyHandlers.ofString());
-        }).thenApply(r -> new ObjectMapper().readTree(r.body()).get("id").asString());
+
+            var response = http.send(req, HttpResponse.BodyHandlers.ofString());
+            var id = new ObjectMapper().readTree(response.body()).get("id").asString();
+            return CompletableFuture.completedFuture(id);
+        } catch (Exception e) {
+            return CompletableFuture.failedFuture(e);
+        }
     }
 
+    @Async
     public CompletableFuture<Boolean> captureOrderAsync(String orderId) {
-        return getAccessTokenAsync().thenCompose(token -> {
+        try {
+            var token = getAccessToken();
             var url = "%s/v2/checkout/orders/%s/capture".formatted(baseUrl, orderId);
             var req = HttpRequest.newBuilder(URI.create(url))
                     .header("Authorization", "Bearer " + token)
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.noBody())
                     .build();
-            return http.sendAsync(req, HttpResponse.BodyHandlers.ofString());
-        }).thenApply(r -> {
-            var status = new ObjectMapper().readTree(r.body()).get("status").asString();
-            return "COMPLETED".equals(status);
-        });
+
+            var response = http.send(req, HttpResponse.BodyHandlers.ofString());
+            var status = new ObjectMapper().readTree(response.body()).get("status").asString();
+            return CompletableFuture.completedFuture("COMPLETED".equals(status));
+        } catch (Exception e) {
+            return CompletableFuture.failedFuture(e);
+        }
     }
 
-    private CompletableFuture<String> getAccessTokenAsync() {
+    private String getAccessToken() throws Exception {
         var req = HttpRequest.newBuilder(URI.create(baseUrl + "/v1/oauth2/token"))
                 .header("Authorization", "Basic " + Base64.getEncoder()
                         .encodeToString((clientId + ":" + secret).getBytes()))
@@ -65,8 +77,8 @@ public class PaypalService {
                 .POST(HttpRequest.BodyPublishers.ofString("grant_type=client_credentials"))
                 .build();
 
-        return http.sendAsync(req, HttpResponse.BodyHandlers.ofString())
-                .thenApply(r -> new ObjectMapper().readTree(r.body()).get("access_token").asString());
+        var response = http.send(req, HttpResponse.BodyHandlers.ofString());
+        return new ObjectMapper().readTree(response.body()).get("access_token").asString();
     }
 
     private String format(BigDecimal total) {

@@ -49,21 +49,27 @@ public class DataInitializer implements ApplicationRunner {
     private void seedCatalog() {
         if (categoryRepository.count() > 0) return;
 
-        var apple = save("Apple");
-        var samsung = save("Samsung");
-        var xiaomi = save("Xiaomi");
+        var yugioh   = save("YuGiOh");
+        var pokemon  = save("Pokemon");
+        var onePiece = save("OnePiece");
 
-        product("iPhone 15 Slim Case", "Apple", "Ultra-thin matte case for iPhone 15", "12.99", apple);
-        product("iPhone 15 Rugged Armor", "Apple", "Military-grade drop protection for iPhone 15", "24.99", apple);
-        product("iPhone 15 Wallet Case", "Apple", "Leather flip case with 3 card slots for iPhone 15", "19.99", apple);
+        product("Blue-Eyes White Dragon",    "Secret Rare",  "This legendary dragon is a powerful engine of destruction. Virtually invincible.",       "24.99", yugioh,   "https://images.ygoprodeck.com/images/cards/89631139.jpg");
+        product("Dark Magician",             "Ultra Rare",   "The ultimate wizard in terms of attack and defense. A timeless classic.",                "12.99", yugioh,   "https://images.ygoprodeck.com/images/cards/46986414.jpg");
+        product("Exodia the Forbidden One",  "Ultra Rare",   "Obliterate! All enemies when this forbidden creature is finally summoned.",              "49.99", yugioh,   "https://images.ygoprodeck.com/images/cards/33396948.jpg");
+        product("Red-Eyes Black Dragon",     "Rare",         "A ferocious dragon with a deadly attack. Said to be the true king of dragons.",          "8.99",  yugioh,   "https://images.ygoprodeck.com/images/cards/74677422.jpg");
+        product("Slifer the Sky Dragon",     "God Card",     "One of the three Egyptian God Cards, wielded by Yugi Muto during Battle City.",          "34.99", yugioh,   "https://images.ygoprodeck.com/images/cards/10000020.jpg");
 
-        product("Samsung S24 Slim Case", "Samsung", "Lightweight frosted case for Galaxy S24", "11.99", samsung);
-        product("Samsung S24 Rugged Shield", "Samsung", "Shockproof heavy-duty case for Galaxy S24", "22.99", samsung);
-        product("Samsung S24 Wallet Case", "Samsung", "Leather flip case with card slots for Galaxy S24", "18.99", samsung);
+        product("Charizard EX",              "Holo Rare",    "Flies around the sky exhaling intense fire. One of the most iconic cards ever printed.", "34.99", pokemon,  "https://images.pokemontcg.io/base1/4_hires.png");
+        product("Pikachu",                   "Common",       "When angered, it discharges the energy stored in the pouches in its cheeks.",            "0.99",  pokemon,  "https://images.pokemontcg.io/base1/58_hires.png");
+        product("Mewtwo GX",                 "Ultra Rare",   "Created from Mew's DNA. Said to have the most savage heart among all Pokémon.",         "19.99", pokemon,  "https://images.pokemontcg.io/shininglegends/39_hires.png");
+        product("Gengar VMAX",               "Secret Rare",  "Shadows move like living darkness, swallowing anyone foolish enough to stand nearby.",   "29.99", pokemon,  "https://images.pokemontcg.io/fusionstrike/157_hires.png");
+        product("Umbreon VMAX",              "Alt Art Rare", "On nights of the new moon, the patterns on its body glow blue and it wanders the dark.", "44.99", pokemon,  "https://images.pokemontcg.io/evolving-skies/95_hires.png");
 
-        product("Xiaomi 14 Slim Case", "Xiaomi", "Ultra-thin matte case for Xiaomi 14", "9.99", xiaomi);
-        product("Xiaomi 14 Rugged Case", "Xiaomi", "Drop-proof heavy-duty case for Xiaomi 14", "19.99", xiaomi);
-        product("Xiaomi 14 Wallet Case", "Xiaomi", "Leather flip case with card slots for Xiaomi 14", "16.99", xiaomi);
+        product("Monkey D. Luffy",           "Leader Rare",  "Captain of the Straw Hat Pirates, wielder of the Gum-Gum Fruit power.",                "8.99",  onePiece, "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/OP05/OP05-060_EN.webp");
+        product("Roronoa Zoro",              "Rare",         "Swordsman of the Straw Hat Pirates who wields three swords simultaneously.",            "6.99",  onePiece, "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/OP01/OP01-025_EN.webp");
+        product("Trafalgar Law",             "Ultra Rare",   "The Surgeon of Death who possesses the all-powerful Op-Op Devil Fruit.",                "14.99", onePiece, "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/OP05/OP05-027_EN.webp");
+        product("Donquixote Doflamingo",     "Ultra Rare",   "Former Warlord of the Sea and king of Dressrosa, wielder of the String-String Fruit.",  "12.99", onePiece, "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/OP05/OP05-028_EN.webp");
+        product("Monkey D. Garp",            "Secret Rare",  "The Hero of the Marines and grandfather of Luffy, one of the most powerful figures.",   "19.99", onePiece, "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/one-piece/OP05/OP05-054_EN.webp");
     }
 
     private Category save(String name) {
@@ -72,13 +78,14 @@ public class DataInitializer implements ApplicationRunner {
         return categoryRepository.save(c);
     }
 
-    private void product(String name, String brand, String desc, String price, Category cat) {
+    private void product(String name, String rarity, String desc, String price, Category cat, String imageUrl) {
         var p = new Product();
         p.setName(name);
-        p.setBrand(brand);
+        p.setBrand(rarity);
         p.setDescription(desc);
         p.setPrice(new BigDecimal(price));
         p.setCategory(cat);
+        p.setImageUrl(imageUrl);
         productRepository.save(p);
     }
 }

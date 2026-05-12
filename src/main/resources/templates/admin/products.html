@@ -5,8 +5,8 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <div class="container flex-grow-1">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Product Administration</h2>
-        <a th:href="@{/admin/products/new}" class="btn btn-success">New Product</a>
+        <h2>Card Administration</h2>
+        <a th:href="@{/admin/products/new}" class="btn btn-success">New Card</a>
     </div>
     <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
         <span th:text="${errorMessage}"></span>
@@ -14,7 +14,7 @@
     </div>
     <table class="table table-striped align-middle">
         <thead class="table-dark">
-            <tr><th>ID</th><th>Name</th><th>Brand</th><th>Category</th><th>Price</th><th style="width:150px;">Actions</th></tr>
+            <tr><th>ID</th><th>Name</th><th>Rarity</th><th>Category</th><th>Price</th><th style="width:150px;">Actions</th></tr>
         </thead>
         <tbody>
             <tr th:each="product : ${products}">

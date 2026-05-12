@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" xmlns:th="https://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('CaseZone — My Orders')}"></head>
+<head th:replace="~{fragments/layout :: head('TCGZone — My Orders')}"></head>
 <body class="d-flex flex-column min-vh-100">
 
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
@@ -19,7 +19,7 @@
 
     <div th:if="${#lists.isEmpty(orders)}" class="text-center py-5">
         <h4 class="text-muted">You have no orders yet</h4>
-        <a th:href="@{/}" class="btn btn-primary mt-3">Browse Cases</a>
+        <a th:href="@{/}" class="btn btn-dark mt-3">Browse Cards</a>
     </div>
 
     <div th:each="order : ${orders}" class="card mb-4">
@@ -42,7 +42,7 @@
         <div class="card-body p-0">
             <table class="table table-sm mb-0">
                 <thead>
-                    <tr><th class="ps-3">Product</th><th>Brand</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr>
+                    <tr><th class="ps-3">Card</th><th>Rarity</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr>
                 </thead>
                 <tbody>
                     <tr th:each="item : ${order.items}">

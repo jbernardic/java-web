@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" xmlns:th="https://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('CaseZone — Cart')}"></head>
+<head th:replace="~{fragments/layout :: head('TCGZone — Cart')}"></head>
 <body class="d-flex flex-column min-vh-100">
 
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
@@ -16,7 +16,7 @@
 
     <div th:if="${#lists.isEmpty(items)}" class="text-center py-5">
         <h4 class="text-muted">Your cart is empty</h4>
-        <a th:href="@{/}" class="btn btn-primary mt-3">Browse Cases</a>
+        <a th:href="@{/}" class="btn btn-dark mt-3">Browse Cards</a>
     </div>
 
     <div th:if="${!#lists.isEmpty(items)}">
@@ -60,7 +60,7 @@
         </table>
 
         <div class="d-flex gap-3 mb-5">
-            <a th:href="@{/}" class="btn btn-outline-secondary">Continue Shopping</a>
+            <a th:href="@{/}" class="btn btn-outline-secondary">Continue Browsing</a>
             <form th:action="@{/cart/clear}" method="post">
                 <button type="submit" class="btn btn-outline-danger">Empty Cart</button>
             </form>

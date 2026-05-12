@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Read(//tmp/hifi-store/src/main/resources/templates/**)"
+      "Read(//tmp/hifi-store/src/main/resources/templates/**)",
+      "Bash(xargs -I{} echo {})"
     ]
   }
 }

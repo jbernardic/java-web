@@ -1,41 +1,52 @@
 <!doctype html>
 <html lang="en" xmlns:th="https://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('CaseZone — Phone Cases')}"></head>
+<head th:replace="~{fragments/layout :: head('TCGZone — Trading Cards')}"></head>
 <body class="d-flex flex-column min-vh-100">
 
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
 <div class="container flex-grow-1">
 
-    <div class="mb-4">
-        <a th:href="@{/}" class="btn btn-sm me-1"
-           th:classappend="${selectedCategoryId == null} ? 'btn-primary' : 'btn-outline-primary'">All</a>
+    <div class="py-4 px-3 mb-4 rounded-3 text-white text-center navbar-tcg">
+        <h2 class="fw-bold mb-1">🃏 Collectible Trading Cards</h2>
+    </div>
+
+    <div class="mb-4 d-flex flex-wrap gap-2">
+        <a th:href="@{/}" class="btn btn-sm"
+           th:classappend="${selectedCategoryId == null} ? 'btn-dark' : 'btn-outline-dark'">All</a>
         <a th:each="cat : ${categories}"
            th:href="@{/(categoryId=${cat.id})}"
-           class="btn btn-sm me-1"
-           th:classappend="${selectedCategoryId != null && selectedCategoryId == cat.id} ? 'btn-primary' : 'btn-outline-primary'"
+           class="btn btn-sm"
+           th:classappend="${selectedCategoryId != null && selectedCategoryId == cat.id}
+               ? (${cat.name == 'YuGiOh'} ? 'btn-primary' : (${cat.name == 'Pokemon'} ? 'btn-warning' : 'btn-danger'))
+               : (${cat.name == 'YuGiOh'} ? 'btn-outline-primary' : (${cat.name == 'Pokemon'} ? 'btn-outline-warning' : 'btn-outline-danger'))"
            th:text="${cat.name}">Category</a>
     </div>
 
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
         <div class="col" th:each="product : ${products}">
-            <div class="card h-100">
+            <div class="card h-100 shadow-sm"
+                 th:classappend="${product.category.name == 'YuGiOh'} ? 'card-yugioh' : (${product.category.name == 'Pokemon'} ? 'card-pokemon' : 'card-onepiece')">
                 <img th:if="${product.imageUrl != null}" th:src="${product.imageUrl}"
                      th:alt="${product.name}" class="card-img-top">
                 <div class="card-body">
-                    <small class="text-muted" th:text="${product.brand}">Brand</small>
-                    <h5 class="card-title" th:text="${product.name}">Product Name</h5>
-                    <p class="card-text text-secondary" th:text="${product.description}">Description</p>
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <span class="badge"
+                              th:classappend="${product.category.name == 'YuGiOh'} ? 'badge-yugioh' : (${product.category.name == 'Pokemon'} ? 'badge-pokemon' : 'badge-onepiece')"
+                              th:text="${product.category.name}">Category</span>
+                        <span class="badge bg-light text-dark border" th:text="${product.brand}">Rarity</span>
+                    </div>
+                    <h5 class="card-title mt-2" th:text="${product.name}">Card Name</h5>
+                    <p class="card-text text-secondary small" th:text="${product.description}">Description</p>
                 </div>
-                <div class="card-footer">
+                <div class="card-footer bg-transparent">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fs-5 fw-bold text-primary"
+                        <span class="fs-5 fw-bold text-warning"
                               th:text="'€' + ${#numbers.formatDecimal(product.price, 1, 2)}">€0.00</span>
-                        <span class="badge bg-secondary" th:text="${product.category.name}">Category</span>
                     </div>
                     <form th:action="@{/cart/add}" method="post">
                         <input type="hidden" name="productId" th:value="${product.id}">
-                        <button type="submit" class="btn btn-primary btn-sm w-100">Add to Cart</button>
+                        <button type="submit" class="btn btn-dark btn-sm w-100">Add to Cart</button>
                     </form>
                 </div>
             </div>
@@ -43,7 +54,7 @@
     </div>
 
     <div th:if="${products.totalElements == 0}" class="text-center py-5">
-        <h4 class="text-muted">No products found</h4>
+        <h4 class="text-muted">No cards found</h4>
     </div>
 
     <nav th:if="${products.totalPages > 1}" class="mt-4">
